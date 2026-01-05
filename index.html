@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCS Customs Clearance Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #D4AF37;
+            --primary-navy: #1a365d;
+            --customs-green: #28a745;
+            --warning-orange: #fd7e14;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .app-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header-customs {
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-gold));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .header-customs h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        
+        .status-pending { background: #fff3cd; color: var(--warning-orange); }
+        .status-approved { background: #d4edda; color: var(--customs-green); }
+        .status-rejected { background: #f8d7da; color: #dc3545; }
+        
+        .form-section {
+            padding: 2.5rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group-custom {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            height: 50px;
+        }
+        
+        .input-group-custom:focus-within {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        }
+        
+        .btn-customs {
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-gold));
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-customs:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(26, 54, 93, 0.3);
+        }
+        
+        .results-card {
+            background: linear-gradient(145deg, #f8f9fa, white);
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 10px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning-orange), var(--customs-green));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .eta-badge {
+            background: linear-gradient(135deg, var(--customs-green), #20c997);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-customs h1 { font-size: 1.8rem; }
+            .form-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header-customs">
+            <i class="fas fa-ship me-3" style="font-size: 2.5rem;"></i>
+            <h1>NCS Customs Clearance Tracker</h1>
+            <p class="lead mb-0">Track your import clearance status with Nigeria Customs Service</p>
+            <div class="status-badge status-pending mt-2">
+                <i class="fas fa-clock me-1"></i> Enter PAAR Number to Begin
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <form id="customsForm">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">PAAR Number <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-custom">
+                            <span class="input-group-text bg-white border-0">
+                                <i class="fas fa-barcode text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-0 fs-6" id="paarNumber" 
+                                   placeholder="e.g. PAAR/NCS/ABJ/2026/000123" maxlength="30" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Form M Number</label>
+                        <div class="input-group input-group-custom">
+                            <span class="input-group-text bg-white border-0">
+                                <i class="fas fa-file-invoice text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-0 fs-6" id="formM" 
+                                   placeholder="e.g. FM/ABJ/2026/001234">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Port of Entry</label>
+                        <select class="form-select input-group-custom border-0 fs-6" id="port">
+                            <option value="">Select Port...</option>
+                            <option value="apapa">Apapa (Lagos)</option>
+                            <option value="tincan">Tin Can (Lagos)</option>
+                            <option value="abuja">Amaigbo (Abuja)</option>
+                            <option value="ph">Port Harcourt</option>
+                            <option value="chc">Calabar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cargo Value (USD)</label>
+                        <div class="input-group input-group-custom">
+                            <span class="input-group-text bg-white border-0">$</span>
+                            <input type="number" class="form-control border-0 fs-6" id="cargoValue" 
+                                   placeholder="0" min="0">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea class="form-control input-group-custom border-0" id="notes" rows="3"
+                                  placeholder="Special cargo details, agent info, etc..."></textarea>
+                    </div>
+                    <div class="col-12 text-center">
+                        <button type="submit" class="btn btn-customs btn-lg px-5">
+                            <i class="fas fa-search me-2"></i> Track Clearance Status
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Results -->
+            <div id="results" class="results-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4 id="shipmentTitle" class="mb-2"></h4>
+                        <div class="status-badge" id="currentStatus"></div>
+                        <div class="progress-bar-custom mt-3">
+                            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <small class="text-muted">Estimated Duty:</small>
+                                <div class="h6 mb-0 fw-bold text-success" id="dutyAmount">$0</div>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">Days in Process:</small>
+                                <div class="h6 mb-0 fw-bold text-primary" id="daysProcessed">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="eta-badge mb-2">
+                            <i class="fas fa-clock me-1"></i>
+                            <span id="etaDays">3-5 days</span>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="printResults()">
+                            <i class="fas fa-print"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-list me-2 text-primary"></i>Process Steps</h6>
+                        <ul class="list-unstyled small">
+                            <li class="mb-2"><i class="fas fa-check text-success me-1"></i>PAAR Generated</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-1"></i>Form M Verified</li>
+                            <li class="mb-2"><i class="fas fa-clock text-warning me-1"></i>Assessment Pending</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-1"></i>Duty Payment</li>
+                            <li class="mb-2"><i class="fas fa-times text-muted me-1"></i>Release Order</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Next Action</h6>
+                        <div class="alert alert-warning small" id="nextAction">
+                            Submit payment receipt to clearing agent within 24 hours
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mock API data for different PAAR patterns
+        const mockData = {
+            'PAAR/NCS/ABJ/2026/000123': {
+                title: 'Electronics Shipment #123',
+                status: 'Assessment',
+                progress: 45,
+                duty: 2450,
+                days: 3,
+                eta: '2-4 days',
+                port: 'Abuja'
+            },
+            'PAAR/NCS/LOS/2026/004567': {
+                title: 'Textile Import #456',
+                status: 'Approved',
+                progress: 85,
+                duty: 1890,
+                days: 7,
+                eta: '1-2 days',
+                port: 'Apapa'
+            }
+        };
+
+        document.getElementById('customsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const paar = document.getElementById('paarNumber').value.trim().toUpperCase();
+            const formM = document.getElementById('formM').value.trim();
+            const port = document.getElementById('port').value;
+            const value = parseFloat(document.getElementById('cargoValue').value) || 0;
+            
+            // Simulate API delay
+            document.querySelector('.btn-customs').innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Checking NCS Database...';
+            document.querySelector('.btn-customs').disabled = true;
+            
+            setTimeout(() => {
+                // Mock response based on PAAR
+                const data = mockData[paar] || generateRandomData(port, value);
+                
+                displayResults(data, paar, formM);
+                document.querySelector('.btn-customs').innerHTML = '<i class="fas fa-search me-2"></i> Track Another';
+                document.querySelector('.btn-customs').disabled = false;
+            }, 1500);
+        });
+        
+        function generateRandomData(port, value) {
+            const statuses = ['Pending', 'Assessment', 'Approved', 'Payment Due'];
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            
+            const progressMap = { 'Pending': 15, 'Assessment': 45, 'Approved': 75, 'Payment Due': 90 };
+            const duty = Math.max(500, value * 0.12);
+            
+            return {
+                title: `Cargo ${port?.toUpperCase() || 'NG'} ${Math.floor(Math.random()*1000)}`,
+                status: status,
+                progress: progressMap[status],
+                duty: Math.round(duty / 50) * 50,
+                days: Math.floor(Math.random() * 10) + 1,
+                eta: `${Math.floor(Math.random() * 3) + 1}-${Math.floor(Math.random() * 3) + 3} days`,
+                port: port || 'Unknown'
+            };
+        }
+        
+        function displayResults(data, paar, formM) {
+            document.getElementById('shipmentTitle').textContent = data.title;
+            
+            const statusEl = document.getElementById('currentStatus');
+            statusEl.className = 'status-badge';
+            statusEl.classList.add(`status-${data.status.toLowerCase().replace(' ', '-')}`);
+            statusEl.innerHTML = `<i class="fas ${getStatusIcon(data.status)} me-1"></i>${data.status}`;
+            
+            document.getElementById('progressBar').style.width = data.progress + '%';
+            document.getElementById('dutyAmount').textContent = `$${data.duty.toLocaleString()}`;
+            document.getElementById('daysProcessed').textContent = data.days;
+            document.getElementById('etaDays').textContent = data.eta;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function getStatusIcon(status) {
+            const icons = {
+                'Pending': 'fa-clock',
+                'Assessment': 'fa-search',
+                'Approved': 'fa-check-circle',
+                'Payment Due': 'fa-dollar-sign'
+            };
+            return icons[status] || 'fa-question';
+        }
+        
+        function printResults() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
